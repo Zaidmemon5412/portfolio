@@ -1,25 +1,34 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Download, ExternalLink, FileText, Maximize2, Minimize2 } from 'lucide-react';
-import { playSoundEffect } from '../../utils/audio';
+import { CONTACT_INFO } from '../../data/certificates';
+import { useGameState } from '../../hooks/useGameState';
+import { useCursor } from '../../hooks/useCursor';
 
 export default function ResumeModal({ isOpen, onClose }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const { viewMode, playSfx } = useGameState();
+  const { setCursor, resetCursor } = useCursor();
+  const isEditorial = viewMode === 'editorial';
+
   const prevIsOpenRef = useRef(false);
   const onCloseRef = useRef(onClose);
+  const playSfxRef = useRef(playSfx);
   onCloseRef.current = onClose;
+  playSfxRef.current = playSfx;
 
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        playSoundEffect('modal_close');
-        if (onCloseRef.current) onCloseRef.current();
+        e.preventDefault();
+        playSfxRef.current?.('modal_close');
+        onCloseRef.current?.();
       }
     };
 
     if (isOpen) {
       if (!prevIsOpenRef.current) {
-        playSoundEffect('modal_open');
+        playSfxRef.current?.('modal_open');
       }
       document.body.style.overflow = 'hidden';
       window.__lenis?.stop();
@@ -39,57 +48,99 @@ export default function ResumeModal({ isOpen, onClose }) {
     };
   }, [isOpen]);
 
-  const resumePdfPath = '/resume.pdf';
+  const resumePdfPath = CONTACT_INFO.resumePath || '/resume.pdf?v=3';
+  const resumeDownloadName = CONTACT_INFO.resumeFileName || 'Zaid_Memon_Resume.pdf';
 
   const handleClose = () => {
-    playSoundEffect('modal_close');
-    if (onClose) onClose();
+    resetCursor?.();
+    playSfx?.('modal_close');
+    onClose?.();
   };
 
   const toggleFullscreen = () => {
-    playSoundEffect('select');
+    playSfx?.('select');
     setIsFullscreen((prev) => !prev);
+  };
+
+  const pointerEnter = () => {
+    if (isEditorial) setCursor?.('pointer');
+  };
+
+  const pointerLeave = () => {
+    if (isEditorial) resetCursor?.();
   };
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className={`fixed inset-0 z-[999999] flex items-center justify-center select-none ${
-          isFullscreen ? 'p-1 sm:p-2' : 'p-2.5 sm:p-4 md:p-6'
-        }`}>
-          {/* Full Screen Backdrop - Covers Navbar and All Page Elements */}
+        <div
+          className={`fixed inset-0 z-[120] flex items-center justify-center select-none ${
+            isFullscreen ? 'p-1 sm:p-2' : 'p-2.5 sm:p-4 md:p-6'
+          }`}
+        >
+          {/* Full Screen Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="fixed inset-0 bg-[#08090D]/95 backdrop-blur-xl cursor-pointer"
+            className={`fixed inset-0 cursor-pointer ${
+              isEditorial
+                ? 'bg-[#111111]/80 backdrop-blur-md'
+                : 'bg-black/90 backdrop-blur-xl'
+            }`}
           />
 
-          {/* Modal Box */}
+          {/* Modal Box — Swiss Editorial Theme in Classic Mode, Vice City HUD Theme in GTA Mode */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 15 }}
+            initial={{ opacity: 0, scale: 0.97, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 15 }}
+            exit={{ opacity: 0, scale: 0.97, y: 18 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative bg-[#0E1017] border border-white/[0.15] rounded-xl shadow-2xl overflow-hidden flex flex-col z-10 transition-all duration-300 ${
+            className={`relative shadow-2xl overflow-hidden flex flex-col z-10 transition-all duration-300 ${
+              isEditorial
+                ? 'bg-[#F5F5F3] border border-[#E2E2DE] rounded-2xl sm:rounded-3xl text-[#111111]'
+                : 'bg-[#0c0d12] border border-white/20 rounded text-white shadow-[0_0_50px_rgba(0,0,0,0.9)]'
+            } ${
               isFullscreen
                 ? 'w-full max-w-[98vw] h-[97vh]'
                 : 'w-full max-w-5xl h-[88vh] sm:h-[90vh]'
             }`}
           >
             {/* Header */}
-            <div className="p-3 sm:p-4 border-b border-white/[0.08] flex items-center justify-between bg-[#131520]/95 flex-shrink-0">
-              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 flex items-center justify-center text-[#8B5CF6] flex-shrink-0">
+            <div
+              className={`px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 flex-shrink-0 border-b ${
+                isEditorial
+                  ? 'bg-[#F5F5F3]/95 backdrop-blur-md border-[#E2E2DE]'
+                  : 'bg-black/70 border-white/10'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border ${
+                    isEditorial
+                      ? 'bg-[#FFFFFF] border-[#E2E2DE] text-[#111111]'
+                      : 'bg-[#00F0FF]/15 border-[#00F0FF]/35 text-[#00F0FF] rounded'
+                  }`}
+                >
                   <FileText size={16} />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-heading text-xs sm:text-base text-[#F8FAFC] font-bold uppercase tracking-wider truncate">
+                  <h3
+                    className={`text-xs sm:text-base font-bold uppercase truncate ${
+                      isEditorial
+                        ? 'font-heading font-black text-[#111111] tracking-tight'
+                        : 'font-gta text-lg sm:text-xl text-white tracking-wider'
+                    }`}
+                  >
                     ZAID MEMON — RESUME / CV
                   </h3>
-                  <p className="font-mono text-[10px] sm:text-xs text-[#94A3B8] truncate hidden xs:block">
-                    B.Tech CSE • Full-Stack Developer • React, Python, Django, PostgreSQL
+                  <p
+                    className={`font-mono text-[10px] sm:text-xs truncate hidden xs:block ${
+                      isEditorial ? 'text-[#666666]' : 'text-[#94A3B8]'
+                    }`}
+                  >
+                    B.Tech CSE (8.94 CGPA) • Full-Stack Developer • React, Python, Django, PostgreSQL
                   </p>
                 </div>
               </div>
@@ -98,32 +149,55 @@ export default function ResumeModal({ isOpen, onClose }) {
                 {/* Download PDF */}
                 <a
                   href={resumePdfPath}
-                  download="CV_MEMON_ZAID_SOHILBHAI_LJIET.pdf"
-                  onClick={() => playSoundEffect('select')}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-mono text-xs font-bold rounded-xs transition-colors cursor-pointer shadow-sm"
+                  download={resumeDownloadName}
+                  onClick={() => playSfx?.('select')}
+                  onMouseEnter={pointerEnter}
+                  onMouseLeave={pointerLeave}
+                  className={`inline-flex items-center gap-1.5 font-mono text-xs transition-colors cursor-pointer ${
+                    isEditorial
+                      ? 'px-3.5 sm:px-4 py-2 rounded-full bg-[#111111] hover:bg-[#242424] text-[#F5F5F3] font-medium shadow-xs'
+                      : 'px-2.5 sm:px-3 py-1.5 rounded-xs bg-[#00E676] hover:bg-[#00C853] text-black font-bold shadow-sm'
+                  }`}
                   title="Download PDF"
                 >
                   <Download size={13} />
-                  <span className="hidden sm:inline">DOWNLOAD PDF</span>
+                  <span className="hidden sm:inline">
+                    {isEditorial ? 'Download PDF' : 'DOWNLOAD PDF'}
+                  </span>
                 </a>
 
-                {/* Open in New Window */}
+                {/* Open in New Tab */}
                 <a
                   href={resumePdfPath}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => playSoundEffect('select')}
-                  className="p-1.5 sm:px-2.5 sm:py-1.5 bg-white/5 hover:bg-white/10 text-white/80 hover:text-white font-mono text-xs rounded-xs border border-white/[0.08] transition-colors cursor-pointer inline-flex items-center gap-1"
-                  title="Open PDF in new window"
+                  onClick={() => playSfx?.('select')}
+                  onMouseEnter={pointerEnter}
+                  onMouseLeave={pointerLeave}
+                  className={`inline-flex items-center gap-1.5 font-mono text-xs transition-colors cursor-pointer ${
+                    isEditorial
+                      ? 'p-2 sm:px-3.5 sm:py-2 rounded-full bg-[#FFFFFF] hover:bg-[#E5E5E2] text-[#111111] border border-[#DEDEDA]'
+                      : 'p-1.5 sm:px-2.5 sm:py-1.5 rounded-xs bg-white/5 hover:bg-white/15 text-white/85 hover:text-white border border-white/10'
+                  }`}
+                  title="Open PDF in new tab"
                 >
                   <ExternalLink size={13} />
-                  <span className="hidden md:inline text-[11px]">OPEN IN TAB</span>
+                  <span className="hidden md:inline text-[11px]">
+                    {isEditorial ? 'Open in Tab' : 'OPEN IN TAB'}
+                  </span>
                 </a>
 
                 {/* Fullscreen Toggle */}
                 <button
+                  type="button"
                   onClick={toggleFullscreen}
-                  className="p-1.5 rounded-sm bg-white/5 hover:bg-white/15 text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
+                  onMouseEnter={pointerEnter}
+                  onMouseLeave={pointerLeave}
+                  className={`p-2 transition-colors cursor-pointer ${
+                    isEditorial
+                      ? 'rounded-full hover:bg-[#E2E2DE] text-[#555555] hover:text-[#111111]'
+                      : 'rounded-xs bg-white/5 hover:bg-white/15 text-[#94A3B8] hover:text-white'
+                  }`}
                   title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                   aria-label="Toggle Fullscreen"
                 >
@@ -132,8 +206,15 @@ export default function ResumeModal({ isOpen, onClose }) {
 
                 {/* Close Button */}
                 <button
+                  type="button"
                   onClick={handleClose}
-                  className="p-1.5 sm:p-2 rounded-sm bg-white/10 hover:bg-[#FF007F] text-[#F8FAFC] hover:text-white border border-white/15 hover:border-[#FF007F] transition-all cursor-pointer ml-1"
+                  onMouseEnter={pointerEnter}
+                  onMouseLeave={pointerLeave}
+                  className={`p-2 transition-colors cursor-pointer ${
+                    isEditorial
+                      ? 'rounded-full hover:bg-[#E2E2DE] text-[#111111]'
+                      : 'rounded-xs bg-white/10 hover:bg-[#FF007F] text-white border border-white/15 hover:border-[#FF007F] ml-0.5'
+                  }`}
                   title="Close Resume (Esc)"
                   aria-label="Close Resume Modal"
                 >
@@ -143,32 +224,52 @@ export default function ResumeModal({ isOpen, onClose }) {
             </div>
 
             {/* Embedded PDF Viewer Container */}
-            <div className="relative flex-1 w-full min-h-0 bg-[#08090D] flex flex-col">
+            <div
+              className={`relative flex-1 w-full min-h-0 flex flex-col ${
+                isEditorial ? 'bg-[#E5E5E2]' : 'bg-[#08090D]'
+              }`}
+            >
               <iframe
                 src={resumePdfPath}
                 title="Zaid Memon Resume"
-                className="w-full h-full border-none flex-1 block"
+                className="w-full h-full border-none flex-1 block bg-white"
               />
             </div>
 
             {/* Footer Bar */}
-            <div className="px-4 py-2 border-t border-white/[0.08] bg-[#0E1017] flex items-center justify-between text-xs font-mono text-[#64748B] flex-shrink-0">
-              <div className="flex items-center gap-3">
-                <span className="text-[11px] text-[#94A3B8]">CV_MEMON_ZAID_SOHILBHAI_LJIET.pdf</span>
-                <span className="hidden sm:inline text-white/20">•</span>
-                <span className="hidden sm:inline text-[11px]">B.Tech Computer Science</span>
+            <div
+              className={`px-4 sm:px-6 py-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-xs font-mono flex-shrink-0 ${
+                isEditorial
+                  ? 'border-[#E2E2DE] bg-[#F5F5F3] text-[#666666]'
+                  : 'border-white/10 bg-black/70 text-[#94A3B8]'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <span className={`text-[11px] ${isEditorial ? 'text-[#111111] font-medium' : 'text-white/80'}`}>
+                  {resumeDownloadName}
+                </span>
+                <span className="hidden sm:inline opacity-40">•</span>
+                <span className="hidden sm:inline text-[11px]">
+                  B.Tech Computer Science &amp; Engineering
+                </span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <a
                   href={resumePdfPath}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[11px] text-[#22D3EE] hover:underline"
+                  onMouseEnter={pointerEnter}
+                  onMouseLeave={pointerLeave}
+                  className={`text-[11px] hover:underline ${
+                    isEditorial ? 'text-[#111111] font-medium' : 'text-[#00F0FF]'
+                  }`}
                 >
                   Direct PDF Link ↗
                 </a>
-                <span className="text-white/20">•</span>
-                <span className="text-[11px] text-[#8B5CF6]">L.J. University, Ahmedabad</span>
+                <span className="opacity-40">•</span>
+                <span className={`text-[11px] ${isEditorial ? 'text-[#666666]' : 'text-white/60'}`}>
+                  L.J. University, Ahmedabad
+                </span>
               </div>
             </div>
           </motion.div>

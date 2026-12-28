@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight, Sparkles, MapPin, GraduationCap, FileText, Download } from 'lucide-react';
 import { SCREENS } from '../../../data/gameConstants';
+import { CONTACT_INFO } from '../../../data/certificates';
 import { useGameState } from '../../../hooks/useGameState';
 
 export default function AboutScreen() {
@@ -104,7 +105,6 @@ export default function AboutScreen() {
         <button
           type="button"
           onClick={() => {
-            playSfx('select');
             navigateTo(SCREENS.EXPERIENCE);
           }}
           className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#FF9900] to-[#FF6600] text-black font-gta text-lg sm:text-xl font-black tracking-wider uppercase rounded-xs hover:brightness-110 shadow-[0_0_20px_rgba(255,153,0,0.6)] transition-all transform hover:translate-x-1 cursor-pointer"
@@ -125,8 +125,8 @@ export default function AboutScreen() {
         </button>
 
         <a
-          href="/resume.pdf"
-          download="CV_MEMON_ZAID_SOHILBHAI_LJIET.pdf"
+          href={CONTACT_INFO.resumePath}
+          download={CONTACT_INFO.resumeFileName}
           onClick={() => playSfx('select')}
           className="p-3.5 bg-white/10 hover:bg-[#00E676] text-white hover:text-black rounded-xs border border-white/20 transition-all cursor-pointer"
           title="Download PDF directly"

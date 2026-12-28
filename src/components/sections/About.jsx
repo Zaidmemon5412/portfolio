@@ -40,10 +40,10 @@ export default function About() {
   }, []);
 
   const metadataItems = [
-    { label: 'LOCATION', value: 'Based in India', icon: MapPin },
+    { label: 'LOCATION', value: 'Ahmedabad, India', icon: MapPin },
     { label: 'AVAILABILITY', value: 'Available Worldwide', icon: Globe },
     { label: 'FOCUS', value: 'Full-Stack / Python / React', icon: Code2 },
-    { label: 'DEGREE', value: 'B.Tech CSE (2024 — 2026)', icon: Terminal },
+    { label: 'DEGREE', value: 'B.Tech CSE • 8.94 CGPA', icon: Terminal },
   ];
 
   return (

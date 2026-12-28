@@ -1,10 +1,10 @@
 export const journeyData = [
   {
     year: "2024 — Present",
-    title: "B.Tech in Computer Science & Engineering",
+    title: "B.Tech in Computer Science & Engineering (CGPA: 8.94/10)",
     institution: "L.J. Institute of Engineering & Technology (L.J. University), Ahmedabad",
-    description: "Pursuing undergraduate degree in Computer Science & Engineering. Core coursework in Data Structures & Algorithms, Relational Database Management Systems (DBMS), Object-Oriented Programming (Java/Python), and Computer Networks.",
-    tags: ["L.J. University", "B.Tech CSE", "Data Structures", "DBMS", "Core CS"]
+    description: "Pursuing undergraduate degree in Computer Science & Engineering with an 8.94/10 CGPA. Participated in L.J. Innovation Village and the Odoo Hackathon (built GlobeTrotter, a multi-city travel planning app).",
+    tags: ["L.J. University", "CGPA 8.94/10", "Odoo Hackathon", "Data Structures", "DBMS"]
   },
   {
     year: "2025",

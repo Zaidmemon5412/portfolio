@@ -27,7 +27,7 @@ export default function Footer() {
   };
 
   const handleLaunchGta = () => {
-    if (playSfx) playSfx('select');
+    if (playSfx) playSfx('select', true);
     setViewMode('gta');
   };
 

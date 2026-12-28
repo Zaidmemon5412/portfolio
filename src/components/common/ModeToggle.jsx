@@ -4,11 +4,17 @@ import { Gamepad2, Briefcase } from 'lucide-react';
 import { useGameState } from '../../hooks/useGameState';
 
 export default function ModeToggle() {
-  const { viewMode, toggleViewMode, playSfx } = useGameState();
+  const { viewMode, toggleViewMode, playSfx, isResumeModalOpen, activeModalProject } = useGameState();
   const isEditorial = viewMode === 'editorial';
 
+  if (isResumeModalOpen || activeModalProject) return null;
+
   const handleClick = () => {
-    playSfx('select');
+    if (isEditorial) {
+      playSfx('select', true);
+    } else {
+      playSfx('back');
+    }
     toggleViewMode();
   };
 
@@ -17,12 +23,14 @@ export default function ModeToggle() {
       initial={{ opacity: 0, scale: 0.9, y: 20 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 select-none pointer-events-auto"
+      className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-40 select-none pointer-events-auto"
     >
       <button
         type="button"
         onClick={handleClick}
-        onMouseEnter={() => playSfx('hover')}
+        onMouseEnter={() => {
+          if (!isEditorial) playSfx('hover');
+        }}
         className={`group relative flex items-center gap-2.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase transition-all duration-300 shadow-2xl backdrop-blur-xl border cursor-pointer ${
           isEditorial
             ? 'bg-[#0E1017]/95 hover:bg-[#131520] text-white border-white/[0.12] hover:border-[#8B5CF6] shadow-[0_0_25px_rgba(139,92,246,0.25)] hover:shadow-[0_0_35px_rgba(139,92,246,0.5)]'

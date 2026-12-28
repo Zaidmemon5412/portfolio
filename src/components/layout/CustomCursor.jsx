@@ -53,7 +53,7 @@ export default function CustomCursor() {
 
   return (
     <motion.div
-      className="fixed top-0 left-0 pointer-events-none z-50 flex items-center justify-center -translate-x-1/2 -translate-y-1/2 transform-gpu will-change-transform"
+      className="fixed top-0 left-0 pointer-events-none z-[200] flex items-center justify-center -translate-x-1/2 -translate-y-1/2 transform-gpu will-change-transform"
       style={{
         x: smoothX,
         y: smoothY,

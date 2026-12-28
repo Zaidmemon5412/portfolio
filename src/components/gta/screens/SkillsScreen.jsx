@@ -80,7 +80,6 @@ export default function SkillsScreen() {
         <button
           type="button"
           onClick={() => {
-            playSfx('select');
             navigateTo(SCREENS.PROJECTS);
           }}
           className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#00D2FF] to-[#0088FF] text-black font-gta text-base sm:text-lg font-black tracking-wider uppercase rounded-xs hover:brightness-110 shadow-[0_0_20px_rgba(0,210,255,0.6)] transition-all transform hover:translate-x-1 cursor-pointer"

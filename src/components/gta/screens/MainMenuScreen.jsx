@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, Play, Briefcase } from 'lucide-react';
 import { GithubIcon } from '../../ui/Icons';
@@ -15,6 +15,23 @@ export default function MainMenuScreen() {
   } = useGameState();
 
   const [showExitModal, setShowExitModal] = useState(false);
+
+  useEffect(() => {
+    if (!showExitModal) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        playSfx('back');
+        setShowExitModal(false);
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [showExitModal, playSfx]);
 
   const allItems = [
     { id: 'start', label: 'START GAME', screen: SCREENS.ABOUT, isStart: true },
@@ -112,7 +129,7 @@ export default function MainMenuScreen() {
       {/* Exit Game Modal */}
       <AnimatePresence>
         {showExitModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

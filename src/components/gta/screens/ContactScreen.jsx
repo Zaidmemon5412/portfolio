@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, MapPin, Send, Check, Copy, FileText, Download, Eye, X, Terminal } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -45,6 +45,20 @@ export default function ContactScreen() {
     playSfx('modal_close');
     setIsMessageModalOpen(false);
   };
+
+  useEffect(() => {
+    if (!isMessageModalOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        playSfx('modal_close');
+        setIsMessageModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [isMessageModalOpen, playSfx]);
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
@@ -177,8 +191,8 @@ Sent via Portfolio Dispatch`;
                     <span>VIEW</span>
                   </button>
                   <a
-                    href="/resume.pdf"
-                    download="CV_MEMON_ZAID_SOHILBHAI_LJIET.pdf"
+                    href={CONTACT_INFO.resumePath}
+                    download={CONTACT_INFO.resumeFileName}
                     onClick={() => playSfx('select')}
                     className="p-1.5 bg-white/10 hover:bg-[#00E676] text-white hover:text-black rounded-xs transition-colors cursor-pointer"
                     title="Download PDF"
@@ -280,7 +294,7 @@ Sent via Portfolio Dispatch`;
       {/* Interactive Message Dispatch Modal */}
       <AnimatePresence>
         {isMessageModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 select-none">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 select-none">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

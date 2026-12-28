@@ -81,7 +81,6 @@ export default function ExperienceScreen() {
         <button
           type="button"
           onClick={() => {
-            playSfx('select');
             navigateTo(SCREENS.ABOUT);
           }}
           className="inline-flex items-center gap-2 px-5 py-3.5 bg-black/85 hover:bg-black border border-white/25 hover:border-[#FF9900] text-white font-gta text-sm sm:text-base font-bold tracking-wider uppercase rounded-xs transition-all shadow-lg cursor-pointer"
@@ -93,7 +92,6 @@ export default function ExperienceScreen() {
         <button
           type="button"
           onClick={() => {
-            playSfx('select');
             navigateTo(SCREENS.SKILLS);
           }}
           className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#A855F7] to-[#8022E0] text-white font-gta text-base sm:text-lg font-black tracking-wider uppercase rounded-xs hover:brightness-110 shadow-[0_0_20px_rgba(168,85,247,0.6)] transition-all transform hover:translate-x-1 cursor-pointer"

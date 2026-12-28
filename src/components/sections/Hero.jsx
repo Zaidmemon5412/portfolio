@@ -226,10 +226,10 @@ export default function Hero() {
               </div>
               <div>
                 <span className="font-heading font-black text-xl sm:text-2xl text-[#111111] block leading-none">
-                  2026
+                  8.94
                 </span>
                 <span className="text-[10px] font-mono text-[#777777] uppercase tracking-wider mt-1 block">
-                  B.Tech CSE • L.J.U
+                  CGPA • B.Tech CSE
                 </span>
               </div>
             </div>

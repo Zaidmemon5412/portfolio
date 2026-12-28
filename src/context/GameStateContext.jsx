@@ -3,6 +3,30 @@ import { GameStateContext } from './GameStateContextCore';
 import { SCREENS, MENU_ITEMS, SCREEN_CONFIGS } from '../data/gameConstants';
 import { playSoundEffect, startRadioSynth, stopRadioSynth } from '../utils/audio';
 
+const GTA_LAUNCH_TARGET_MS = new Date('2027-05-26T00:00:00Z').getTime();
+
+function computeCountdown() {
+  const diff = Math.max(0, GTA_LAUNCH_TARGET_MS - Date.now());
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const secs = Math.floor((diff % (1000 * 60)) / 1000);
+  return { days, hours, mins, secs };
+}
+
+function computeIstTime() {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return '16:20';
+  }
+}
+
 export function GameStateProvider({ children }) {
   // Global View Mode ('editorial' vs 'gta')
   const [viewMode, setViewModeState] = useState(() => {
@@ -16,7 +40,7 @@ export function GameStateProvider({ children }) {
 
   const [currentScreen, setCurrentScreen] = useState(SCREENS.MENU);
   const [selectedMenuIndex, setSelectedMenuIndex] = useState(0);
-  
+
   // Audio state with local storage persistence
   const [soundEnabled, setSoundEnabled] = useState(() => {
     try {
@@ -35,6 +59,10 @@ export function GameStateProvider({ children }) {
 
   const setViewMode = useCallback((mode) => {
     setViewModeState(mode);
+    setActiveModalProject(null);
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+    }
     try {
       localStorage.setItem('portfolio_view_mode', mode);
     } catch {}
@@ -45,6 +73,10 @@ export function GameStateProvider({ children }) {
   }, []);
 
   const toggleViewMode = useCallback(() => {
+    setActiveModalProject(null);
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+    }
     setViewModeState((prev) => {
       const next = prev === 'editorial' ? 'gta' : 'editorial';
       try {
@@ -58,11 +90,15 @@ export function GameStateProvider({ children }) {
     });
   }, []);
 
-  // Play sound effect using centralized audio engine
-  const playSfx = useCallback((type = 'select') => {
-    if (!soundEnabled) return;
-    playSoundEffect(type);
-  }, [soundEnabled]);
+  // Play sound effect ONLY when in GTA mode (unless force=true for explicit GTA launch)
+  const playSfx = useCallback(
+    (type = 'select', force = false) => {
+      if (!soundEnabled) return;
+      if (viewMode !== 'gta' && !force) return;
+      playSoundEffect(type);
+    },
+    [soundEnabled, viewMode]
+  );
 
   // Toggle master sound ON / OFF
   const toggleSound = useCallback(() => {
@@ -82,18 +118,16 @@ export function GameStateProvider({ children }) {
   }, []);
 
   const openResumeModal = useCallback(() => {
-    playSfx('select');
     setIsResumeModalOpen(true);
-  }, [playSfx]);
+  }, []);
 
   const closeResumeModal = useCallback(() => {
-    playSfx('back');
     setIsResumeModalOpen(false);
-  }, [playSfx]);
+  }, []);
 
-  // Radio Synth audio synchronization
+  // Radio Synth audio synchronization (GTA mode only)
   useEffect(() => {
-    if (radioPlaying && soundEnabled) {
+    if (viewMode === 'gta' && radioPlaying && soundEnabled) {
       startRadioSynth();
     } else {
       stopRadioSynth();
@@ -101,14 +135,17 @@ export function GameStateProvider({ children }) {
     return () => {
       stopRadioSynth();
     };
-  }, [radioPlaying, soundEnabled]);
+  }, [viewMode, radioPlaying, soundEnabled]);
 
   // Navigate to screen
-  const navigateTo = useCallback((screen) => {
-    playSfx('select');
-    setCurrentScreen(screen);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [playSfx]);
+  const navigateTo = useCallback(
+    (screen) => {
+      playSfx('select');
+      setCurrentScreen(screen);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    },
+    [playSfx]
+  );
 
   const goBackToMenu = useCallback(() => {
     playSfx('back');
@@ -121,7 +158,6 @@ export function GameStateProvider({ children }) {
     if (viewMode !== 'gta') return;
 
     const handleKeyDown = (e) => {
-      // Do not intercept keys while typing in an input or textarea
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) {
         if (e.key === 'Escape') {
@@ -129,6 +165,9 @@ export function GameStateProvider({ children }) {
         }
         return;
       }
+
+      // If another nested GTA modal handled Escape, respect defaultPrevented
+      if (e.defaultPrevented) return;
 
       // Toggle sound with 'M' key (Mute / Unmute)
       if (e.key === 'm' || e.key === 'M') {
@@ -147,8 +186,7 @@ export function GameStateProvider({ children }) {
       }
 
       if (currentScreen === SCREENS.MENU) {
-        // Menu options count: 1 (Start Game) + 6 (MenuItems) + 1 (Exit Game) = 8
-        const totalItems = MENU_ITEMS.length + 2; 
+        const totalItems = MENU_ITEMS.length + 2;
         if (e.key === 'ArrowDown') {
           e.preventDefault();
           playSfx('hover');
@@ -165,7 +203,6 @@ export function GameStateProvider({ children }) {
             const item = MENU_ITEMS[selectedMenuIndex - 1];
             navigateTo(item.screen);
           } else {
-            // Exit Game
             playSfx('back');
             setViewMode('editorial');
           }
@@ -180,41 +217,34 @@ export function GameStateProvider({ children }) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [viewMode, currentScreen, selectedMenuIndex, activeModalProject, isResumeModalOpen, navigateTo, goBackToMenu, playSfx, toggleSound, setViewMode]);
+  }, [
+    viewMode,
+    currentScreen,
+    selectedMenuIndex,
+    activeModalProject,
+    isResumeModalOpen,
+    navigateTo,
+    goBackToMenu,
+    playSfx,
+    toggleSound,
+    setViewMode,
+  ]);
 
-  // Live IST Clock
-  const [timeString, setTimeString] = useState('');
+  // Live IST Clock & Countdown (run 1-second timer ONLY while in GTA mode!)
+  const [timeString, setTimeString] = useState(computeIstTime);
+  const [countdown, setCountdown] = useState(computeCountdown);
+
   useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      const istTime = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Kolkata',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      }).format(now);
-      setTimeString(istTime);
+    if (viewMode !== 'gta') return;
+
+    const tick = () => {
+      setTimeString(computeIstTime());
+      setCountdown(computeCountdown());
     };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Countdown timer to GTA VI Launch in Leonida
-  const [countdown, setCountdown] = useState({ days: 109, hours: 18, mins: 16, secs: 32 });
-  useEffect(() => {
-    const targetDate = new Date('2026-12-31T00:00:00Z').getTime();
-    const timer = setInterval(() => {
-      const now = new Date().getTime();
-      const diff = Math.max(0, targetDate - now);
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const secs = Math.floor((diff % (1000 * 60)) / 1000);
-      setCountdown({ days, hours, mins, secs });
-    }, 1000);
+    tick();
+    const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [viewMode]);
 
   const config = SCREEN_CONFIGS[currentScreen] || SCREEN_CONFIGS[SCREENS.MENU];
 
@@ -238,7 +268,7 @@ export function GameStateProvider({ children }) {
         setRadioPlaying,
         radioStation,
         setRadioStation,
-        timeString: timeString || '16:20',
+        timeString,
         countdown,
         selectedProjectIndex,
         setSelectedProjectIndex,

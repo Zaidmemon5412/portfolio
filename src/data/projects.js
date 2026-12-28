@@ -128,7 +128,7 @@ export const projectsData = [
     status: "In Progress",
     accentColor: "#8B5CF6",
     shortDescription: "A Python and Flask news analyzer that collects local civic reports, calculates semantic similarity, and clusters diverse perspectives covering the same community issues.",
-    technologies: ["Python", "Flask", "PostgreSQL", "NLP (TF-IDF / N-gram)", "BeautifulSoup4", "REST API"],
+    technologies: ["Python", "Flask", "PostgreSQL", "Sentence Transformers", "NLP (TF-IDF)", "BeautifulSoup4", "REST API"],
     githubUrl: "https://github.com/Zaidmemon5412",
     demoUrl: null,
     hasLiveDemo: false,

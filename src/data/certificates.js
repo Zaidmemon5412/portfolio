@@ -7,8 +7,8 @@ export const CONTACT_INFO = {
   githubHandle: 'github.com/Zaidmemon5412',
   linkedinUrl: 'https://www.linkedin.com/in/zaid-memon-79656b318/',
   linkedinHandle: 'in/zaid-memon-79656b318',
-  resumePath: '/resume.pdf',
-  resumeFileName: 'CV_MEMON_ZAID_SOHILBHAI_LJIET.pdf',
+  resumePath: '/resume.pdf?v=3',
+  resumeFileName: 'Zaid_Memon_Resume.pdf',
 };
 
 export const certificatesData = [
